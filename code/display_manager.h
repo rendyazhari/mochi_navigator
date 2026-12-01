@@ -33,6 +33,8 @@ extern unsigned long lastDisplayUpdate;
 extern bool displayNeedsUpdate;
 
 // Function declarations
+extern volatile bool findWatchRequested;
+
 void initDisplayManager();
 void updateDisplay();
 

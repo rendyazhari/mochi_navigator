@@ -10,6 +10,8 @@
 #include "display_navigation.h"
 #include "display_eye.h"
 #include "display_dasai.h"
+#include "buzzer.h"
+#include "nav_beep.h"
 #include "notification_queue.h"
 #include "weather_cache.h"
 #include "config.h"
@@ -18,6 +20,9 @@
 extern Adafruit_SSD1306 display;
 extern ChronosESP32 chronos;
 extern ESP32Time rtc;
+
+// Set by the BLE task on Find Watch, consumed (and cleared) in updateDisplay()
+volatile bool findWatchRequested = false;
 
 // Display state
 DisplayMode currentMode = MODE_TIME;
@@ -113,6 +118,15 @@ void updateDisplay() {
   }
   Navigation nav = cachedNav;
 
+  // Read-and-clear so a Find Watch pressed during a notification/navigation is dropped, not replayed
+  bool findReq = findWatchRequested;
+  findWatchRequested = false;
+
+  // Navigation beep: on start and whenever the turn icon changes
+  static NavBeepTracker navBeep;
+  bool navOn = ENABLE_NAVIGATION_FACE && chronos.isConnected() && nav.active;
+  if (navBeep.update(navOn, nav.iconCRC)) buzzerRequest(BUZZ_NAV);
+
   // Priority 1: Notifications (highest priority, interrupts everything)
   if (ENABLE_NOTIFICATION_FACE && hasActiveNotification(currentTime, nav.active)) {
     if (currentMode != MODE_NOTIFICATION) {
@@ -138,6 +152,17 @@ void updateDisplay() {
       modeChanged = true;
       lastModeSwitch = currentTime;
       displayNeedsUpdate = true;
+    }
+    // Find Watch: manual step to the next enabled face (the timed auto-cycle below stays silent)
+    if (findReq) {
+      DisplayMode next = getNextEnabledFace(currentMode);
+      if (next != currentMode) {
+        currentMode = next;
+        modeChanged = true;
+        lastModeSwitch = currentTime;
+        displayNeedsUpdate = true;
+        buzzerRequest(BUZZ_MODE);
+      }
     }
     // Switch between enabled faces with different durations
     // Cycle: TIME (20s) -> WEATHER (10s) -> FORECAST (10s) -> EYE (15s) -> TIME
