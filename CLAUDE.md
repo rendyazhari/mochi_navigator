@@ -2,6 +2,8 @@
 
 This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
 
+Coding rules are in `.claude/rules/` (loaded automatically); project docs are in `.claude/docs/` (start at `.claude/docs/README.md`). Past design specs and plans are in `docs/superpowers/`.
+
 ## Project
 
 InfoView: ESP32-C3 firmware (Arduino framework) for a 128x64 SSD1306 OLED. It pairs over BLE with the Chronos Android app (via the `ChronosESP32` library, device name `InfoView`) and shows time, weather, forecast, notifications, navigation and an eye animation. No tests and no linter exist; verification is a successful build plus flashing to hardware.
