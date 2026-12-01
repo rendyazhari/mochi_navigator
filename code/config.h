@@ -66,7 +66,7 @@
 #define DASAI_I2C_CLOCK 400000 // 100 kHz cannot push 24 FPS of full frames
 
 // Buzzer (passive, driven by LEDC tone). Tones per event.
-#define BUZZER_PIN 1
+#define BUZZER_PIN 2
 #define BUZZ_MODE_FREQ 2000 // Manual mode change (Find Watch)
 #define BUZZ_MODE_MS 100
 #define BUZZ_NOTIF_FREQ 2500 // Notification: two beeps
