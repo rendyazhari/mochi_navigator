@@ -31,6 +31,7 @@
 #include "weather_cache.h"
 #include "ble_handler.h"
 #include "display_dasai.h"
+#include "buzzer.h"
 
 // Global objects
 Adafruit_SSD1306 display(SCREEN_WIDTH, SCREEN_HEIGHT, &Wire, OLED_RESET);
@@ -67,6 +68,7 @@ void setup() {
   display.display();
 
   // Initialize modules
+  initBuzzer();
   initDisplayManager();
   initNotificationQueue();
   initWeatherCache();
@@ -99,10 +101,12 @@ void loop() {
     }
   }
 
+  buzzerUpdate(millis());
+
   // Update display
   updateDisplay();
 
   // Reduced delay for smoother updates (50ms = 20fps max refresh rate)
   // Dasai needs short loop turns to hit DASAI_FPS only while a clip plays; otherwise keep 50ms
-  delay((ENABLE_DASAI && currentMode == MODE_EYE && dasaiPlaying()) ? 1 : 50);
+  delay(((ENABLE_DASAI && currentMode == MODE_EYE && dasaiPlaying()) || buzzerBusy()) ? 1 : 50);
 }

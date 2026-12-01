@@ -65,5 +65,15 @@
 #define DASAI_IDLE_DELAY_MS 5000 // Time on the still idle expression between clips
 #define DASAI_I2C_CLOCK 400000 // 100 kHz cannot push 24 FPS of full frames
 
+// Buzzer (passive, driven by LEDC tone). Tones per event.
+#define BUZZER_PIN 1
+#define BUZZ_MODE_FREQ 2000 // Manual mode change (Find Watch)
+#define BUZZ_MODE_MS 100
+#define BUZZ_NOTIF_FREQ 2500 // Notification: two beeps
+#define BUZZ_NOTIF_MS 100
+#define BUZZ_NOTIF_GAP_MS 80
+#define BUZZ_NAV_FREQ 1200 // Navigation start / turn icon change
+#define BUZZ_NAV_MS 200
+
 #endif // CONFIG_H
 
