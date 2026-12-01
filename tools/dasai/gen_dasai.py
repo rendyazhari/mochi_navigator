@@ -124,6 +124,23 @@ def _diff(a, b):
     return sum(bin(x ^ y).count("1") for x, y in zip(a, b))
 
 
+def check_boundaries(frames, manifest, max_jump):
+    """(clip name, 'start'|'end', pixels) for reaction clips whose first/last frame is
+    more than max_jump pixels from the idle frame, i.e. a visible snap when entering/leaving."""
+    clips = manifest["clips"]
+    idle = next(c for c in clips if c["role"] == "idle")
+    ref = frames[idle["frames"][0]]
+    out = []
+    for c in clips:
+        if c["role"] != "reaction":
+            continue
+        for label, idx in (("start", c["frames"][0]), ("end", c["frames"][1])):
+            d = _diff(frames[idx], ref)
+            if d > max_jump:
+                out.append((c["name"], label, d))
+    return out
+
+
 def suggest(frames, threshold=150):
     """Runs of consecutive frames that look like the neutral face (frame 0)."""
     runs, start = [], None
@@ -150,6 +167,8 @@ def main():
         p.add_argument("--manifest")
         p.add_argument("--out")
         p.add_argument("--budget", type=int, default=400000)
+        p.add_argument("--max-jump", type=int, default=550,
+                       help="max pixels between a clip's first/last frame and the idle frame")
     a = ap.parse_args()
     frames = load_frames(a.frames)
     if a.cmd == "suggest":
@@ -157,6 +176,10 @@ def main():
             print(f"{st}-{en}")
         return
     manifest = json.load(open(a.manifest))
+    bad = check_boundaries(frames, manifest, a.max_jump)
+    if bad:
+        sys.exit("visible snap at clip boundary (> %d px from idle frame): %s" % (
+            a.max_jump, ", ".join(f"{n} {w} {d}px" for n, w, d in bad)))
     open(a.out, "w").write(build_header(frames, manifest, a.budget))
 
 

@@ -71,6 +71,10 @@ void displayDasai() {
   display.drawBitmap(0, 0, frameBuf, 128, 64, SSD1306_WHITE);
 }
 
+bool dasaiPlaying() {
+  return state == DASAI_PLAYING;
+}
+
 bool dasaiTrigger(uint8_t clipId) {
   if (state != DASAI_HOLD || clipId >= DASAI_CLIP_COUNT) return false;
   if (DASAI_CLIPS[clipId].role != DASAI_ROLE_REACTION) return false;

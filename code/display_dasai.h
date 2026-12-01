@@ -16,5 +16,7 @@ bool dasaiUpdate(unsigned long now);
 void displayDasai();
 // Starts reaction clip clipId. Ignored (false) unless holding idle and clipId is a valid reaction.
 bool dasaiTrigger(uint8_t clipId);
+// True while a clip plays (the main loop only needs short turns then).
+bool dasaiPlaying();
 
 #endif // DISPLAY_DASAI_H

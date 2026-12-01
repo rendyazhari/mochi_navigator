@@ -1,12 +1,11 @@
 {
   "clips": [
-    {"name": "idle",  "role": "idle",     "frames": [0, 0]},
-    {"name": "clip01", "role": "reaction", "frames": [1, 36]},
-    {"name": "clip02", "role": "reaction", "frames": [37, 95]},
-    {"name": "clip03", "role": "reaction", "frames": [96, 149]},
-    {"name": "clip04", "role": "reaction", "frames": [160, 246]},
-    {"name": "clip05", "role": "reaction", "frames": [272, 401]},
-    {"name": "clip06", "role": "reaction", "frames": [443, 489]},
-    {"name": "clip07", "role": "reaction", "frames": [492, 767]}
+    {"name": "idle",   "role": "idle",     "frames": [0, 0]},
+    {"name": "clip01", "role": "reaction", "frames": [1, 15]},
+    {"name": "clip02", "role": "reaction", "frames": [15, 150]},
+    {"name": "clip03", "role": "reaction", "frames": [157, 247]},
+    {"name": "clip04", "role": "reaction", "frames": [266, 430]},
+    {"name": "clip05", "role": "reaction", "frames": [431, 490]},
+    {"name": "clip06", "role": "reaction", "frames": [491, 768]}
   ]
 }

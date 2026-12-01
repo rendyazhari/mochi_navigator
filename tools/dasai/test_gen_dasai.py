@@ -66,6 +66,18 @@ def test_suggest_finds_neutral_frames():
     assert g.suggest(f, threshold=10) == [(0, 0), (3, 3), (5, 6)]
 
 
+def test_check_boundaries_flags_far_jumps():
+    n, far = bytes(B), bytes([0xFF]) * B
+    f = [n, far, n, far, n]
+    ok = mk([{"name": "idle", "role": "idle", "frames": [0, 0]},
+             {"name": "good", "role": "reaction", "frames": [0, 2]}])
+    bad = mk([{"name": "idle", "role": "idle", "frames": [0, 0]},
+              {"name": "bad", "role": "reaction", "frames": [1, 3]}])
+    assert g.check_boundaries(f, ok, max_jump=100) == []
+    v = g.check_boundaries(f, bad, max_jump=100)
+    assert [x[0] for x in v] == ["bad", "bad"], v  # both start and end jump
+
+
 if __name__ == "__main__":
     for name, fn in list(globals().items()):
         if name.startswith("test_"):

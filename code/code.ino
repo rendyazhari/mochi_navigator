@@ -30,6 +30,7 @@
 #include "notification_queue.h"
 #include "weather_cache.h"
 #include "ble_handler.h"
+#include "display_dasai.h"
 
 // Global objects
 Adafruit_SSD1306 display(SCREEN_WIDTH, SCREEN_HEIGHT, &Wire, OLED_RESET);
@@ -102,6 +103,6 @@ void loop() {
   updateDisplay();
 
   // Reduced delay for smoother updates (50ms = 20fps max refresh rate)
-  // Dasai needs short loop turns to hit DASAI_FPS; other faces keep 50ms
-  delay((ENABLE_DASAI && currentMode == MODE_EYE) ? 1 : 50);
+  // Dasai needs short loop turns to hit DASAI_FPS only while a clip plays; otherwise keep 50ms
+  delay((ENABLE_DASAI && currentMode == MODE_EYE && dasaiPlaying()) ? 1 : 50);
 }
