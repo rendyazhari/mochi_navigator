@@ -9,6 +9,7 @@
 #include "display_notification.h"
 #include "display_navigation.h"
 #include "display_eye.h"
+#include "display_dasai.h"
 #include "notification_queue.h"
 #include "weather_cache.h"
 #include "config.h"
@@ -32,6 +33,8 @@ extern unsigned long notificationStartTime;
 
 // Helper function to get the first enabled face (default fallback)
 static DisplayMode getFirstEnabledFace() {
+  // Without auto mode the idle face (eye slot, dasai or eye) is the only idle face
+  if (!ENABLE_AUTO_DISPLAY_MODE) return MODE_EYE;
   if (ENABLE_TIME_FACE) return MODE_TIME;
   if (ENABLE_WEATHER_FACE) return MODE_WEATHER;
   if (ENABLE_FORECAST_FACE) return MODE_FORECAST;
@@ -94,6 +97,7 @@ void initDisplayManager() {
   lastModeSwitch = 0;
   lastDisplayUpdate = 0;
   displayNeedsUpdate = true;
+  if (ENABLE_DASAI) initDasai();
 }
 
 void updateDisplay() {
@@ -148,6 +152,8 @@ void updateDisplay() {
       modeDuration = MODE_EYE_DURATION;
     }
     
+    if (!ENABLE_AUTO_DISPLAY_MODE) modeDuration = 0; // no cycling: stay on the idle face
+
     if (modeDuration > 0 && (currentTime - lastModeSwitch) >= modeDuration) {
       DisplayMode nextMode = getNextEnabledFace(currentMode);
       if (nextMode != currentMode) {
@@ -208,10 +214,14 @@ void updateDisplay() {
   // For navigation mode, update frequently for smooth real-time updates
   // For eye mode, update frequently for smooth animation (every 100ms)
   // For other modes, update when mode changes or every 500ms
+  // Dasai paces its own frames (DASAI_FPS); the eye keeps its 100ms refresh
+  if (ENABLE_DASAI && currentMode == MODE_EYE && dasaiUpdate(currentTime)) {
+    displayNeedsUpdate = true;
+  }
   bool shouldUpdate = displayNeedsUpdate || modeChanged || 
                       (currentMode == MODE_TIME && (currentTime - lastDisplayUpdate >= 1000)) ||
                       (currentMode == MODE_NAVIGATION && (currentTime - lastDisplayUpdate >= 500)) ||
-                      (currentMode == MODE_EYE && (currentTime - lastDisplayUpdate >= 100)) ||
+                      (!ENABLE_DASAI && currentMode == MODE_EYE && (currentTime - lastDisplayUpdate >= 100)) ||
                       (currentMode != MODE_TIME && currentMode != MODE_NAVIGATION && currentMode != MODE_EYE && currentMode != previousMode);
   
   if (shouldUpdate) {
@@ -255,7 +265,11 @@ void updateDisplay() {
         break;
       case MODE_EYE:
         if (ENABLE_EYE_FACE) {
-          displayEye();
+          if (ENABLE_DASAI) {
+            displayDasai();
+          } else {
+            displayEye();
+          }
         }
         break;
     }

@@ -52,7 +52,7 @@ void setup() {
   // Initialize OLED with reduced I2C clock speed (100kHz) for lower power
   Wire.begin(20, 21);
   // Wire.begin(SDA_PIN, SCL_PIN);
-  Wire.setClock(100000); // 100kHz I2C speed (default is 100kHz, but explicitly set)
+  Wire.setClock(ENABLE_DASAI ? DASAI_I2C_CLOCK : 100000); // 100kHz unless dasai needs faster frames
   if(!display.begin(SSD1306_SWITCHCAPVCC, SCREEN_ADDRESS)) {
     for(;;);
   }
@@ -102,5 +102,6 @@ void loop() {
   updateDisplay();
 
   // Reduced delay for smoother updates (50ms = 20fps max refresh rate)
-  delay(50);
+  // Dasai needs short loop turns to hit DASAI_FPS; other faces keep 50ms
+  delay((ENABLE_DASAI && currentMode == MODE_EYE) ? 1 : 50);
 }
