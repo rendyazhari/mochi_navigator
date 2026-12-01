@@ -13,7 +13,7 @@ Pressing Find Watch in Chronos sends `CF_FIND` through `chronos.setConfiguration
 The latest request replaces a running pattern. Beeps respect `ENABLE_NOTIFICATION_FACE` and `ENABLE_NAVIGATION_FACE`.
 
 ## Implementation
-`buzzer.cpp` (LEDC, pin `BUZZER_PIN` 1) + `buzzer_seq.h` (pure sequencer) + `nav_beep.h` (pure edge detector). `buzzerRequest()` is safe from BLE callbacks. `buzzerUpdate()` runs every `loop()`.
+`buzzer.cpp` (LEDC, pin `BUZZER_PIN`) + `buzzer_seq.h` (pure sequencer) + `nav_beep.h` (pure edge detector). `buzzerRequest()` is safe from BLE callbacks. `buzzerUpdate()` runs every `loop()`.
 
 ## Known limits
 Chronos quiet hours are ignored; with `ENABLE_AUTO_DISPLAY_MODE 0` a Find Watch choice is lost after a notification or navigation ends; the double beep can merge into one long tone if the display redraws back to back at 100 kHz. Not tested on hardware.
